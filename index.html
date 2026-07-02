@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Safi Group — Business Control System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --paper:#F5F2EA;--panel:#fff;--ink:#1B2A2E;--soft:#5B6B6A;
+  --line:#DDD6C4;--teal:#2F6F5E;--deep:#204B40;--rust:#B0432B;--gold:#B8923D;
+  --shadow:0 1px 3px rgba(27,42,46,0.07),0 4px 18px rgba(27,42,46,0.05);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+#app{display:flex;min-height:100vh;}
+
+/* LOGIN OVERLAY */
+#loginOverlay{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-box{background:#fff;border-radius:10px;padding:40px;width:420px;text-align:center;}
+.login-box h2{font-family:Georgia,serif;font-size:26px;margin:0 0 6px;}
+.login-box .sub{color:var(--soft);font-size:13px;margin-bottom:28px;}
+.login-box input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:5px;font-size:15px;margin-bottom:12px;}
+.login-box input:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+.login-box .login-btn{width:100%;padding:11px;background:var(--ink);color:#fff;border:none;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;}
+.login-box .login-btn:hover{background:var(--deep);}
+.login-box .users-list{margin-top:16px;text-align:left;}
+.login-box .users-list p{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--soft);margin:0 0 8px;}
+.user-chip{display:inline-block;padding:5px 12px;background:var(--paper);border:1px solid var(--line);border-radius:20px;margin:3px;font-size:12.5px;cursor:pointer;}
+.user-chip:hover{background:var(--gold);color:#fff;border-color:var(--gold);}
+
+/* SIDEBAR */
+#sidebar{width:252px;flex:0 0 252px;background:var(--ink);color:#EDEAE0;position:relative;padding:0 0 20px;overflow-y:auto;
+  background-image:repeating-linear-gradient(180deg,rgba(255,255,255,0.025) 0,rgba(255,255,255,0.025) 1px,transparent 1px,transparent 26px);}
+#sidebar::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:1px;background:rgba(184,146,61,0.38);}
+#sidebar::after{content:"";position:absolute;left:6px;top:0;bottom:0;width:3px;background:repeating-linear-gradient(180deg,#B8923D 0 6px,transparent 6px 14px);}
+.brand{padding:20px 18px 16px 30px;border-bottom:1px solid rgba(255,255,255,0.09);margin-bottom:4px;}
+.brand .sg{font-family:Georgia,serif;font-size:21px;color:#fff;letter-spacing:.2px;}
+.brand .sg span{color:var(--gold);}
+.brand .tagline{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#7A8A86;margin-top:3px;}
+.user-strip{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 10px;background:rgba(255,255,255,0.06);border-radius:5px;}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:12px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-role{font-size:9.5px;color:#8A9A96;}
+.user-logout{font-size:10px;color:#8A9A96;cursor:pointer;border:none;background:none;padding:2px 4px;}
+.user-logout:hover{color:#fff;}
+.cur-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(184,146,61,0.16);border:1px solid rgba(184,146,61,0.28);border-radius:3px;padding:3px 8px;margin-top:8px;font-size:10px;color:var(--gold);cursor:pointer;font-family:ui-monospace,monospace;}
+.cur-badge:hover{background:rgba(184,146,61,0.28);}
+.save-strip{font-size:9.5px;margin-top:6px;color:#6A7A76;display:flex;align-items:center;gap:4px;}
+.save-strip.saving{color:var(--gold);}
+.save-strip.saved{color:#4CAF7D;}
+.nav-group{margin-top:8px;}
+.nav-label{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:#6A7A76;padding:5px 18px 4px 30px;margin-top:5px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 30px;font-size:12.5px;color:#C8C5BC;cursor:pointer;border-left:3px solid transparent;transition:background .1s;}
+.nav-item:hover{background:rgba(255,255,255,0.05);}
+.nav-item.active{background:rgba(184,146,61,0.14);color:#fff;border-left-color:var(--gold);font-weight:600;}
+.nav-item .n{font-family:ui-monospace,monospace;font-size:9px;color:#5A6A66;width:20px;flex-shrink:0;}
+
+/* MAIN */
+#main{flex:1;min-width:0;padding:26px 36px 60px;overflow:auto;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.topbar h1{font-family:Georgia,serif;font-size:23px;margin:0;font-weight:600;}
+.topbar .meta{font-size:11px;color:var(--soft);text-align:right;}
+.sub-title{font-size:10.5px;color:var(--soft);margin-top:2px;}
+.breadcrumb{font-size:11.5px;color:var(--soft);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.breadcrumb a{color:var(--teal);cursor:pointer;text-decoration:underline;}
+.grid{display:grid;gap:14px;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g2{grid-template-columns:1fr 1fr;}
+@media(max-width:1050px){.g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:repeat(2,1fr);}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:15px 18px;}
+.kpi .lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--soft);margin-bottom:4px;}
+.kpi .val{font-family:ui-monospace,monospace;font-size:22px;font-weight:700;}
+.kpi .hint{font-size:10px;color:var(--soft);margin-top:3px;}
+.pos{color:var(--deep);}.neg{color:var(--rust);}
+.sec{font-family:Georgia,serif;font-size:16px;margin:22px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.sec .h{font-size:10px;color:var(--soft);font-family:-apple-system,sans-serif;font-weight:400;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{text-align:left;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--line);padding:6px 8px;font-weight:600;}
+tbody td{padding:7px 8px;border-bottom:1px solid #EFE9D9;}
+tbody tr:nth-child(even){background:#FAF8F2;}
+tbody tr:hover{background:#EEE9D8;}
+td.r,th.r{text-align:right;font-family:ui-monospace,monospace;}
+.tag{display:inline-block;padding:2px 7px;border-radius:20px;font-size:9.5px;font-weight:600;}
+.tag.ok{background:#E3EFE9;color:#1a5c40;}
+.tag.warn{background:#F6E9DC;color:#8A5A22;}
+.tag.bad{background:#F5E1DC;color:var(--rust);}
+.tag.A{background:#E8EEF6;color:#2B4A7A;}
+.tag.L{background:#F5E1DC;color:var(--rust);}
+.tag.E{background:#F0EAF5;color:#5A2D82;}
+.tag.R{background:#E3EFE9;color:#1a5c40;}
+.tag.C{background:#FFF0DC;color:#8A5A22;}
+.tag.X{background:#F5E1DC;color:var(--rust);}
+.tag.O{background:#F2F2F2;color:#555;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.2px;}
+.btn:hover{background:var(--deep);border-color:var(--deep);}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+.btn.ghost:hover{background:#fff;border-color:var(--ink);}
+.btn.sm{padding:3px 8px;font-size:10.5px;}
+.btn.danger{background:var(--rust);border-color:var(--rust);}
+.btn.teal{background:var(--deep);border-color:var(--deep);}
+.btn.gold{background:var(--gold);border-color:var(--gold);}
+.btn.print-btn{background:#4A5568;border-color:#4A5568;}
+.frm-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px;}
+.fld{display:flex;flex-direction:column;gap:3px;flex:1;min-width:120px;}
+.fld label{font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--soft);}
+.fld input,.fld select,.fld textarea{padding:7px 9px;border:1px solid var(--line);border-radius:4px;font-size:12.5px;background:#fff;color:var(--ink);}
+.fld input:focus,.fld select:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+.tbar{display:flex;gap:8px;align-items:center;margin-bottom:11px;flex-wrap:wrap;}
+.empty{padding:24px;text-align:center;color:var(--soft);font-size:12px;border:1px dashed var(--line);border-radius:6px;}
+.sl{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #EFE9D9;font-size:12.5px;}
+.sl.tot{font-weight:700;border-bottom:2px solid var(--ink);border-top:1px solid var(--ink);margin-top:3px;}
+.sl.sub{padding-left:14px;color:var(--soft);}
+.sh{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin:14px 0 3px;font-weight:700;}
+.sh:first-child{margin-top:0;}
+select.rng{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12px;}
+.modal-bg{position:fixed;inset:0;background:rgba(27,42,46,0.5);display:flex;align-items:center;justify-content:center;z-index:50;}
+.modal{background:#fff;border-radius:8px;padding:22px;width:520px;max-width:93vw;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.modal h3{font-family:Georgia,serif;margin:0 0 14px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:9px;margin-top:14px;}
+.cx{float:right;cursor:pointer;color:var(--soft);font-size:16px;}
+.ib{background:none;border:none;color:var(--soft);font-size:11.5px;padding:2px 4px;cursor:pointer;}
+.ib:hover{color:var(--rust);}
+.note{font-size:10.5px;color:var(--soft);margin-top:6px;}
+.gl-btn{color:var(--teal);cursor:pointer;font-size:10.5px;font-weight:600;border:none;background:none;padding:1px 4px;}
+.gl-btn:hover{text-decoration:underline;}
+.acct-hdr{background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between;align-items:center;}
+.acct-hdr .an{font-family:Georgia,serif;font-size:16px;}
+.acct-hdr .ac{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--gold);}
+.acct-strip{background:#F5F2EA;border:1px solid var(--line);border-top:none;padding:9px 18px;display:flex;gap:26px;flex-wrap:wrap;}
+.acct-strip .bl{color:var(--soft);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:2px;}
+.acct-strip .bv{font-family:ui-monospace,monospace;font-size:14px;font-weight:700;}
+.mono{font-family:ui-monospace,monospace;}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:6px;padding:15px 17px;}
+.pcard .pname{font-family:Georgia,serif;font-size:17px;margin:3px 0 8px;}
+.pcard .pact{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.cur-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EFE9D9;}
+.cur-row:last-child{border:none;}
+.cur-rate-in{width:110px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;font-family:ui-monospace,monospace;font-size:12.5px;}
+.cur-rate-in:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+.act-log-row{padding:7px 0;border-bottom:1px solid #EFE9D9;font-size:12px;}
+.act-log-row:last-child{border:none;}
+.act-who{font-weight:600;color:var(--deep);}
+.act-when{font-size:10.5px;color:var(--soft);}
+
+/* AUTO-SAVE TOAST */
+#saveToast{position:fixed;bottom:20px;right:20px;background:var(--deep);color:#fff;padding:8px 18px;border-radius:5px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;}
+#saveToast.show{opacity:1;}
+
+/* ========== PRINT STYLES ========== */
+@media print{
+  #sidebar,#loginOverlay,.tbar,.breadcrumb .btn,button,.no-print,#saveToast{display:none!important;}
+  #main{padding:10px!important;}
+  body,#app{background:#fff!important;}
+  .card{box-shadow:none!important;border:1px solid #ccc!important;}
+  .print-header{display:block!important;}
+  @page{margin:15mm 12mm;}
+}
+.print-header{display:none;font-family:Georgia,serif;margin-bottom:18px;border-bottom:2px solid var(--ink);padding-bottom:12px;}
+.print-header h2{margin:0;font-size:20px;}
+.print-header .ph-sub{font-size:11px;color:#666;margin-top:3px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div style="font-family:Georgia,serif;font-size:28px;margin-bottom:4px;"><span style="color:var(--gold)">Safi</span> Group</div>
+    <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin-bottom:20px;">Business Control System</div>
+    <input id="loginName" placeholder="Enter your name to continue…" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Sign in →</button>
+    <div class="users-list" id="recentUsers"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div id="sidebar">
+    <div class="brand">
+      <div class="sg"><span>Safi</span> Group</div>
+      <div class="tagline">Business Control System</div>
+      <div class="user-strip" id="userStrip">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info"><div class="user-name" id="userNameEl">—</div><div class="user-role">Signed in</div></div>
+        <button class="user-logout" onclick="logout()" title="Switch user">⇆</button>
+      </div>
+      <div class="cur-badge" onclick="goTo('settings')" id="curBadge">AFN ؋</div>
+      <div class="save-strip" id="saveStrip">● All changes saved</div>
+    </div>
+    <div id="nav"></div>
+  </div>
+  <div id="main"><div style="padding:40px;text-align:center;color:var(--soft)">Loading…</div></div>
+</div>
+
+<div id="saveToast">✓ Saved</div>
+
+<script>
+/* ============================================================  CONSTANTS  */
+const SK='safi-group-v3';
+const LOCAL_USER_KEY='safi-current-user';
+let DATA=null,CURRENT_USER=null;
+
+/* ============================================================  USER SYSTEM  */
+function loadUser(){
+  try{ CURRENT_USER=JSON.parse(localStorage.getItem(LOCAL_USER_KEY)||'null'); }catch(e){ CURRENT_USER=null; }
+}
+function saveUser(){
+  try{ localStorage.setItem(LOCAL_USER_KEY,JSON.stringify(CURRENT_USER)); }catch(e){}
+}
+function getRecentUsers(){
+  try{ return JSON.parse(localStorage.getItem('safi-recent-users')||'[]'); }catch(e){ return[]; }
+}
+function addRecentUser(name){
+  let r=getRecentUsers();
+  r=r.filter(x=>x!==name);
+  r.unshift(name);
+  r=r.slice(0,6);
+  try{ localStorage.setItem('safi-recent-users',JSON.stringify(r)); }catch(e){}
+}
+function showLogin(){
+  document.getElementById('loginOverlay').style.display='flex';
+  document.getElementById('app').style.display='none';
+  const r=getRecentUsers();
+  const el=document.getElementById('recentUsers');
+  if(r.length>0){
+    el.innerHTML=`<p>Recent users</p>${r.map(n=>`<span class="user-chip" onclick="quickLogin('${n}')">${n}</span>`).join('')}`;
+  }else{el.innerHTML='';}
+  setTimeout(()=>document.getElementById('loginName').focus(),100);
+}
+function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  if(!name){document.getElementById('loginName').focus();return;}
+  loginAs(name);
+}
+function quickLogin(name){loginAs(name);}
+function loginAs(name){
+  CURRENT_USER={name,loginAt:new Date().toISOString()};
+  saveUser();addRecentUser(name);
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('userAvatar').textContent=name.charAt(0).toUpperCase();
+  document.getElementById('userNameEl').textContent=name;
+  render();
+}
+function logout(){
+  CURRENT_USER=null;
+  try{localStorage.removeItem(LOCAL_USER_KEY);}catch(e){}
+  showLogin();
+}
+window.doLogin=doLogin;window.quickLogin=quickLogin;window.logout=logout;
+
+/* ============================================================  UTILS  */
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function nowISO(){return new Date().toISOString();}
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);}
+function round2(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function fmtNum(n){return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2});}
+function curInfo(){return DATA.currencies.find(x=>x.code===DATA.meta.displayCurrency)||DATA.currencies[0];}
+function fmt(n){
+  n=Number(n)||0;const c=curInfo();
+  const v=round2(n/c.rateToBase);const neg=v<0;
+  const s=Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (neg?'-':'')+c.symbol+s;
+}
+function disp2base(n){return round2((n||0)*curInfo().rateToBase);}
+function base2disp(n){return round2((n||0)/curInfo().rateToBase);}
+function curSym(){return curInfo().symbol;}
+
+/* ============================================================  DATA DEFAULT  */
+const DEFAULT_DATA=()=>({
+  partners:[
+    {id:'p1',name:'Ibrahim Safi',capital:[{id:'c1',date:todayISO(),amount:2576000,note:'Initial investment ($40,000 @ ؋64.4)',by:'System'}],withdrawals:[]},
+    {id:'p2',name:'Gouhar Rahman',capital:[{id:'c2',date:todayISO(),amount:2576000,note:'Initial investment ($40,000 @ ؋64.4)',by:'System'}],withdrawals:[]},
+    {id:'p3',name:'Emal Safi',capital:[{id:'c3',date:todayISO(),amount:1932000,note:'Initial investment ($30,000 @ ؋64.4)',by:'System'}],withdrawals:[]}
+  ],
+  inventory:[],purchases:[],sales:[],expenses:[],assets:[],
+  customGLAccounts:[],activityLog:[],
+  expenseCategories:['Rent','Utilities','Salaries & Wages','Marketing & Advertising','Transport & Delivery','Office Supplies','Repairs & Maintenance','Insurance','Professional Fees','Telephone & Internet','Bank Charges','Travel & Entertainment','Depreciation','Miscellaneous'],
+  assetCategories:['Equipment','Furniture & Fixtures','Vehicle','Property & Buildings','Computer & Technology','Other'],
+  currencies:[
+    {code:'AFN',name:'Afghan Afghani',symbol:'؋',rateToBase:1},
+    {code:'USD',name:'US Dollar',symbol:'$',rateToBase:64.4},
+    {code:'PKR',name:'Pakistani Rupee',symbol:'₨',rateToBase:0.228},
+    {code:'EUR',name:'Euro',symbol:'€',rateToBase:70.0},
+    {code:'AED',name:'UAE Dirham',symbol:'د.إ',rateToBase:17.53},
+    {code:'GBP',name:'British Pound',symbol:'£',rateToBase:81.5},
+    {code:'SAR',name:'Saudi Riyal',symbol:'﷼',rateToBase:17.1}
+  ],
+  meta:{company:'Safi Group',displayCurrency:'AFN',nextInv:1001,nextPur:2001,created:todayISO()}
+});
+
+/* ============================================================  STORAGE — SHARED  */
+async function loadData(){
+  try{
+    const r=await window.storage.get(SK,true); // SHARED
+    if(r&&r.value){DATA=JSON.parse(r.value);migrateData();return;}
+  }catch(e){}
+  DATA=DEFAULT_DATA();await saveData();
+}
+function migrateData(){
+  const d=DEFAULT_DATA();
+  for(const k in d){if(!(k in DATA))DATA[k]=d[k];}
+  if(!DATA.currencies)DATA.currencies=DEFAULT_DATA().currencies;
+  if(!DATA.customGLAccounts)DATA.customGLAccounts=[];
+  if(!DATA.activityLog)DATA.activityLog=[];
+  if(!DATA.meta.nextInv)DATA.meta.nextInv=1001;
+  if(!DATA.meta.nextPur)DATA.meta.nextPur=2001;
+}
+
+let saveTimer=null;
+function saveData(){
+  setSaveStrip('saving');
+  if(saveTimer)clearTimeout(saveTimer);
+  return new Promise(resolve=>{
+    saveTimer=setTimeout(async()=>{
+      try{
+        await window.storage.set(SK,JSON.stringify(DATA),true); // SHARED
+        setSaveStrip('saved');
+        showToast();
+      }catch(e){setSaveStrip('error');console.warn(e);}
+      resolve();
+    },400);
+  });
+}
+function setSaveStrip(s){
+  const el=document.getElementById('saveStrip');if(!el)return;
+  if(s==='saving'){el.className='save-strip saving';el.textContent='● Saving…';}
+  else if(s==='saved'){el.className='save-strip saved';el.textContent='✓ All changes saved';}
+  else{el.className='save-strip';el.textContent='⚠ Save error';}
+}
+function showToast(){
+  const t=document.getElementById('saveToast');if(!t)return;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);
+}
+function logActivity(action,detail){
+  if(!DATA.activityLog)DATA.activityLog=[];
+  DATA.activityLog.unshift({id:uid(),user:CURRENT_USER?CURRENT_USER.name:'Unknown',action,detail,ts:nowISO()});
+  DATA.activityLog=DATA.activityLog.slice(0,200);
+}
+function nextInvNum(){const n=DATA.meta.nextInv||1001;DATA.meta.nextInv=n+1;return'INV-'+String(n).padStart(4,'0');}
+function nextPurNum(){const n=DATA.meta.nextPur||2001;DATA.meta.nextPur=n+1;return'PUR-'+String(n).padStart(4,'0');}
+
+/* ============================================================  FULL CHART OF ACCOUNTS  */
+const STATIC_COA=[
+  {code:'1010',name:'Cash in Hand',type:'A',normal:'debit',group:'Cash & Bank'},
+  {code:'1020',name:'Petty Cash',type:'A',normal:'debit',group:'Cash & Bank'},
+  {code:'1030',name:'Bank Account — Main',type:'A',normal:'debit',group:'Cash & Bank'},
+  {code:'1040',name:'Bank Account — Savings',type:'A',normal:'debit',group:'Cash & Bank'},
+  {code:'1100',name:'Accounts Receivable',type:'A',normal:'debit',group:'Receivables'},
+  {code:'1110',name:'Notes Receivable',type:'A',normal:'debit',group:'Receivables'},
+  {code:'1120',name:'Employee Advances',type:'A',normal:'debit',group:'Receivables'},
+  {code:'1200',name:'Inventory — Merchandise',type:'A',normal:'debit',group:'Inventory'},
+  {code:'1210',name:'Inventory — Raw Materials',type:'A',normal:'debit',group:'Inventory'},
+  {code:'1220',name:'Work in Progress',type:'A',normal:'debit',group:'Inventory'},
+  {code:'1300',name:'Prepaid Rent',type:'A',normal:'debit',group:'Prepaid & Other'},
+  {code:'1310',name:'Prepaid Insurance',type:'A',normal:'debit',group:'Prepaid & Other'},
+  {code:'1320',name:'Other Prepaid Expenses',type:'A',normal:'debit',group:'Prepaid & Other'},
+  {code:'1400',name:'Security Deposits',type:'A',normal:'debit',group:'Other Current'},
+  {code:'1410',name:'Other Current Assets',type:'A',normal:'debit',group:'Other Current'},
+  {code:'1500',name:'Equipment',type:'A',normal:'debit',group:'Fixed Assets'},
+  {code:'1510',name:'Furniture & Fixtures',type:'A',normal:'debit',group:'Fixed Assets'},
+  {code:'1520',name:'Vehicles',type:'A',normal:'debit',group:'Fixed Assets'},
+  {code:'1530',name:'Property & Buildings',type:'A',normal:'debit',group:'Fixed Assets'},
+  {code:'1540',name:'Computer & Technology',type:'A',normal:'debit',group:'Fixed Assets'},
+  {code:'1590',name:'Other Fixed Assets',type:'A',normal:'debit',group:'Fixed Assets'},
+  {code:'1600',name:'Accum. Depreciation — Equipment',type:'A',normal:'credit',group:'Contra Assets'},
+  {code:'1610',name:'Accum. Depreciation — Furniture',type:'A',normal:'credit',group:'Contra Assets'},
+  {code:'1620',name:'Accum. Depreciation — Vehicles',type:'A',normal:'credit',group:'Contra Assets'},
+  {code:'1630',name:'Accum. Depreciation — Buildings',type:'A',normal:'credit',group:'Contra Assets'},
+  {code:'2000',name:'Accounts Payable',type:'L',normal:'credit',group:'Current Liabilities'},
+  {code:'2010',name:'Notes Payable',type:'L',normal:'credit',group:'Current Liabilities'},
+  {code:'2100',name:'Salaries Payable',type:'L',normal:'credit',group:'Accrued Liabilities'},
+  {code:'2110',name:'Accrued Expenses',type:'L',normal:'credit',group:'Accrued Liabilities'},
+  {code:'2120',name:'Advance from Customers',type:'L',normal:'credit',group:'Accrued Liabilities'},
+  {code:'2200',name:'Short-term Loan',type:'L',normal:'credit',group:'Loans'},
+  {code:'2210',name:'Bank Overdraft',type:'L',normal:'credit',group:'Loans'},
+  {code:'2300',name:'VAT / Tax Payable',type:'L',normal:'credit',group:'Tax Liabilities'},
+  {code:'2310',name:'Income Tax Payable',type:'L',normal:'credit',group:'Tax Liabilities'},
+  {code:'2800',name:'Long-term Loan',type:'L',normal:'credit',group:'Long-term Liabilities'},
+  {code:'2810',name:'Mortgage Payable',type:'L',normal:'credit',group:'Long-term Liabilities'},
+  {code:'3900',name:'Retained Earnings',type:'E',normal:'credit',group:"Partners' Equity"},
+  {code:'4000',name:'Sales Revenue',type:'R',normal:'credit',group:'Operating Revenue'},
+  {code:'4010',name:'Service Revenue',type:'R',normal:'credit',group:'Operating Revenue'},
+  {code:'4020',name:'Rental Income',type:'R',normal:'credit',group:'Other Income'},
+  {code:'4030',name:'Commission Income',type:'R',normal:'credit',group:'Other Income'},
+  {code:'4040',name:'Interest Income',type:'R',normal:'credit',group:'Other Income'},
+  {code:'4050',name:'Gain on Sale of Assets',type:'R',normal:'credit',group:'Other Income'},
+  {code:'4090',name:'Other Revenue',type:'R',normal:'credit',group:'Other Income'},
+  {code:'5000',name:'Cost of Goods Sold',type:'C',normal:'debit',group:'Cost of Sales'},
+  {code:'5010',name:'Direct Labor',type:'C',normal:'debit',group:'Cost of Sales'},
+  {code:'5020',name:'Freight & Shipping In',type:'C',normal:'debit',group:'Cost of Sales'},
+  {code:'5030',name:'Import Duties & Customs',type:'C',normal:'debit',group:'Cost of Sales'},
+  {code:'5040',name:'Purchase Returns (contra)',type:'C',normal:'credit',group:'Cost of Sales'},
+  {code:'7000',name:'Interest Expense',type:'X',normal:'debit',group:'Financial'},
+  {code:'7010',name:'Loan Charges',type:'X',normal:'debit',group:'Financial'},
+  {code:'7020',name:'Loss on Sale of Assets',type:'X',normal:'debit',group:'Financial'},
+  {code:'8000',name:'Income Tax Expense',type:'X',normal:'debit',group:'Tax & Other'},
+  {code:'8010',name:'Penalties & Fines',type:'X',normal:'debit',group:'Tax & Other'},
+];
+const TYPE_LABEL={A:'Asset',L:'Liability',E:'Equity',R:'Revenue',C:'COGS',X:'Expense',O:'Custom'};
+
+function buildCoA(){
+  const a=[...STATIC_COA];
+  DATA.partners.forEach((p,i)=>a.push({code:`30${String(i+1).padStart(2,'0')}`,name:`${p.name}, Capital`,type:'E',normal:'credit',group:"Partners' Equity",partnerId:p.id}));
+  DATA.expenseCategories.forEach((cat,i)=>a.push({code:`6${String(i+1).padStart(3,'0')}`,name:`${cat}`,type:'X',normal:'debit',group:'Operating Expenses',category:cat}));
+  (DATA.customGLAccounts||[]).forEach(x=>a.push({...x,type:'O'}));
+  return a.sort((a,b)=>a.code<b.code?-1:a.code>b.code?1:0);
+}
+
+/* ============================================================  JOURNAL  */
+function buildJournal(){
+  const CoA=buildCoA();
+  const capCode=pid=>{const a=CoA.find(x=>x.partnerId===pid);return a?a.code:'3001';};
+  const expCode=cat=>{const a=CoA.find(x=>x.category===cat);return a?a.code:'6999';};
+  const assetCode=cat=>({'Equipment':'1500','Furniture & Fixtures':'1510','Vehicle':'1520','Property & Buildings':'1530','Computer & Technology':'1540'}[cat]||'1590');
+  const e=[];
+  DATA.partners.forEach(p=>{
+    p.capital.forEach(c=>e.push({id:c.id,date:c.date,ref:'CAP-'+c.id.slice(-5).toUpperCase(),desc:`Capital — ${p.name}`,by:c.by||'',lines:[{code:'1010',dr:c.amount,cr:0},{code:capCode(p.id),dr:0,cr:c.amount}]}));
+    p.withdrawals.forEach(w=>e.push({id:w.id,date:w.date,ref:'WDR-'+w.id.slice(-5).toUpperCase(),desc:`Withdrawal — ${p.name}`,by:w.by||'',lines:[{code:capCode(p.id),dr:w.amount,cr:0},{code:'1010',dr:0,cr:w.amount}]}));
+  });
+  DATA.purchases.forEach(p=>e.push({id:p.id,date:p.date,ref:p.refNum||'PUR-'+p.id.slice(-5).toUpperCase(),desc:`Purchase — ${invById(p.itemId)?invById(p.itemId).name:'?'} ×${fmtNum(p.qty)}`,by:p.by||'',lines:[{code:'1200',dr:p.total,cr:0},{code:p.paid?'1010':'2000',dr:0,cr:p.total}]}));
+  DATA.sales.forEach(s=>{
+    e.push({id:s.id,date:s.date,ref:s.refNum||'SAL-'+s.id.slice(-5).toUpperCase(),desc:`Sale — ${invById(s.itemId)?invById(s.itemId).name:'?'} ×${fmtNum(s.qty)}`,by:s.by||'',lines:[{code:s.received?'1010':'1100',dr:s.total,cr:0},{code:'4000',dr:0,cr:s.total}]});
+    if(s.cost>0)e.push({id:s.id+'_c',date:s.date,ref:'CGS-'+s.id.slice(-5).toUpperCase(),desc:`COGS — ${invById(s.itemId)?invById(s.itemId).name:'?'} ×${fmtNum(s.qty)}`,by:s.by||'',lines:[{code:'5000',dr:s.cost,cr:0},{code:'1200',dr:0,cr:s.cost}]});
+  });
+  DATA.expenses.forEach(ex=>e.push({id:ex.id,date:ex.date,ref:ex.refNum||'EXP-'+ex.id.slice(-5).toUpperCase(),desc:`${ex.category}${ex.description?' — '+ex.description:''}`,by:ex.by||'',lines:[{code:expCode(ex.category),dr:ex.amount,cr:0},{code:ex.paid?'1010':'2000',dr:0,cr:ex.amount}]}));
+  DATA.assets.forEach(a=>e.push({id:a.id,date:a.date,ref:'AST-'+a.id.slice(-5).toUpperCase(),desc:`Asset — ${a.name}`,by:a.by||'',lines:[{code:assetCode(a.category),dr:a.cost,cr:0},{code:'1010',dr:0,cr:a.cost}]}));
+  return e.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+
+function getAcctLedger(code){
+  const CoA=buildCoA();
+  const acct=CoA.find(a=>a.code===code);
+  if(!acct)return{acct:null,lines:[],totalDr:0,totalCr:0,balance:0};
+  const lines=[];
+  buildJournal().forEach(je=>je.lines.forEach(ln=>{if(ln.code===code)lines.push({date:je.date,ref:je.ref,desc:je.desc,by:je.by,dr:ln.dr,cr:ln.cr});}));
+  let bal=0;
+  lines.forEach(ln=>{bal=round2(acct.normal==='debit'?bal+ln.dr-ln.cr:bal+ln.cr-ln.dr);ln.balance=bal;});
+  const totalDr=round2(lines.reduce((a,l)=>a+l.dr,0));
+  const totalCr=round2(lines.reduce((a,l)=>a+l.cr,0));
+  const balance=acct.normal==='debit'?round2(totalDr-totalCr):round2(totalCr-totalDr);
+  return{acct,lines,totalDr,totalCr,balance};
+}
+function acctBal(code){return getAcctLedger(code).balance||0;}
+
+/* ============================================================  INVENTORY ENGINE  */
+function invById(id){return DATA.inventory.find(i=>i.id===id);}
+function recalc(){
+  DATA.inventory.forEach(i=>{i.qty=0;i.avgCost=0;});
+  const ev=[...DATA.purchases.map(p=>({...p,_t:'buy'})),...DATA.sales.map(s=>({...s,_t:'sell'}))];
+  ev.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a._ts||0)-(b._ts||0));
+  ev.forEach(e=>{
+    const it=invById(e.itemId);if(!it)return;
+    if(e._t==='buy'){
+      const nq=it.qty+e.qty;
+      it.avgCost=nq>0?((it.qty*it.avgCost)+(e.qty*e.unitCost))/nq:0;it.qty=nq;
+    }else{
+      const o=DATA.sales.find(s=>s.id===e.id);if(o)o.cost=round2(e.qty*it.avgCost);
+      it.qty=Math.max(0,it.qty-e.qty);
+    }
+  });
+}
+function totals(f){
+  f=f||(()=>true);
+  const s=DATA.sales.filter(f),ex=DATA.expenses.filter(f);
+  const revenue=round2(s.reduce((a,x)=>a+x.total,0));
+  const cogs=round2(s.reduce((a,x)=>a+(x.cost||0),0));
+  const gross=round2(revenue-cogs);
+  const opex=round2(ex.reduce((a,x)=>a+x.amount,0));
+  const net=round2(gross-opex);
+  return{revenue,cogs,gross,opex,net,cnt:s.length};
+}
+function allTotals(){return totals();}
+function cashBal(){return acctBal('1010');}
+function invVal(){return acctBal('1200');}
+function faVal(){return round2(['1500','1510','1520','1530','1540','1590'].reduce((a,c)=>a+acctBal(c),0));}
+function arBal(){return acctBal('1100');}
+function apBal(){return acctBal('2000');}
+function partnerNet(p){return round2(p.capital.reduce((a,c)=>a+c.amount,0)-p.withdrawals.reduce((a,w)=>a+w.amount,0));}
+function totalCap(){return round2(DATA.partners.reduce((a,p)=>a+partnerNet(p),0));}
+function retEarnings(){return allTotals().net;}
+function lowStock(){return DATA.inventory.filter(i=>i.reorderLevel!=null&&i.qty<=i.reorderLevel);}
+function inRange(d,r){
+  if(r==='all')return true;
+  const dt=new Date(d+'T00:00:00'),now=new Date();
+  if(r==='month')return dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth();
+  if(r==='year')return dt.getFullYear()===now.getFullYear();
+  if(r&&r.startsWith('y:'))return dt.getFullYear()===parseInt(r.slice(2));
+  return true;
+}
+function years(){
+  const s=new Set();
+  [...DATA.sales,...DATA.purchases,...DATA.expenses,...DATA.assets].forEach(x=>s.add(x.date.slice(0,4)));
+  DATA.partners.forEach(p=>{p.capital.forEach(c=>s.add(c.date.slice(0,4)));p.withdrawals.forEach(w=>s.add(w.date.slice(0,4)));});
+  if(!s.size)s.add(String(new Date().getFullYear()));
+  return[...s].sort();
+}
+
+/* ============================================================  ROUTER  */
+const ROUTES=[
+  {g:'Overview',items:[{id:'dashboard',l:'Dashboard',n:'01'}]},
+  {g:'Operations',items:[
+    {id:'inventory',l:'Inventory',n:'02'},
+    {id:'purchases',l:'Purchases',n:'03'},
+    {id:'sales',l:'Sales',n:'04'},
+    {id:'expenses',l:'Expenses',n:'05'},
+    {id:'assets',l:'Fixed Assets',n:'06'}
+  ]},
+  {g:'Partners',items:[{id:'partners',l:'Partners & Capital',n:'07'}]},
+  {g:'Accounts',items:[
+    {id:'chart',l:'Chart of Accounts',n:'08'},
+    {id:'ledger',l:'General Ledger',n:'09'},
+    {id:'income',l:'Income Statement',n:'10'},
+    {id:'balance',l:'Balance Sheet',n:'11'},
+    {id:'cashflow',l:'Cash Flow',n:'12'}
+  ]},
+  {g:'System',items:[
+    {id:'activity',l:'Activity Log',n:'13'},
+    {id:'settings',l:'Settings & Currency',n:'14'}
+  ]}
+];
+let CR='dashboard',GL_CODE=null;
+function goTo(r){CR=r;GL_CODE=null;render();}
+function openGL(code){CR='gl';GL_CODE=code;render();}
+window.goTo=goTo;window.openGL=openGL;
+
+function renderNav(){
+  let h='';
+  ROUTES.forEach(g=>{
+    h+=`<div class="nav-group"><div class="nav-label">${g.g}</div>`;
+    g.items.forEach(it=>{
+      const active=CR===it.id||(CR==='gl'&&it.id==='chart');
+      h+=`<div class="nav-item ${active?'active':''}" onclick="goTo('${it.id}')"><span class="n">${it.n}</span>${it.l}</div>`;
+    });
+    h+=`</div>`;
+  });
+  document.getElementById('nav').innerHTML=h;
+  const c=curInfo();
+  const b=document.getElementById('curBadge');if(b)b.textContent=`${c.code} ${c.symbol}`;
+}
+
+function render(){
+  renderNav();recalc();saveData();
+  const views={dashboard:vDash,inventory:vInv,purchases:vPur,sales:vSales,expenses:vExp,assets:vAssets,partners:vPartners,chart:vChart,gl:()=>vGL(GL_CODE),ledger:vLedger,income:vIncome,balance:vBalance,cashflow:vCF,activity:vActivity,settings:vSettings};
+  document.getElementById('main').innerHTML=(views[CR]||vDash)();
+}
+
+/* ============================================================  PRINT ENGINE  */
+function printReport(title,contentEl){
+  const c=curInfo();
+  const d=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const content=typeof contentEl==='string'?contentEl:contentEl.innerHTML;
+  const w=window.open('','_blank','width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title} — ${DATA.meta.company}</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1B2A2E;margin:0;padding:24px;font-size:12.5px;}
+    h1{font-family:Georgia,serif;font-size:22px;margin:0;}
+    .meta{color:#666;font-size:11px;margin-top:3px;}
+    .hdr{border-bottom:2px solid #1B2A2E;margin-bottom:18px;padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;}
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th{text-align:left;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:#666;border-bottom:1px solid #ccc;padding:6px 8px;font-weight:600;}
+    td{padding:6px 8px;border-bottom:1px solid #eee;}
+    td.r,th.r{text-align:right;font-family:ui-monospace,monospace;}
+    .sl{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee;font-size:12.5px;}
+    .sl.tot{font-weight:700;border-bottom:2px solid #1B2A2E;border-top:1px solid #1B2A2E;margin-top:3px;}
+    .sl.sub{padding-left:14px;color:#666;}
+    .sh{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#B8923D;margin:14px 0 3px;font-weight:700;}
+    .pos{color:#204B40;}.neg{color:#B0432B;}
+    .mono{font-family:ui-monospace,monospace;}
+    @media print{@page{margin:12mm 10mm;}}
+    .footer{margin-top:30px;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:8px;text-align:center;}
+  </style></head><body>
+  <div class="hdr">
+    <div><h1>${title}</h1><div class="meta">${DATA.meta.company} · Printed by ${CURRENT_USER?CURRENT_USER.name:'—'} · ${d} · Currency: ${c.code} ${c.symbol}</div></div>
+    <div style="text-align:right;font-size:11px;color:#666">${DATA.meta.company}<br>Business Control System</div>
+  </div>
+  ${content}
+  <div class="footer">Generated by Safi Group Business Control System · ${d}</div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.focus();w.print();},400);
+}
+
+/* ============================================================  HELPERS  */
+function tb(title,sub){
+  const names=DATA.partners.map(p=>p.name).join(' · ');
+  const c=curInfo();
+  return`<div class="topbar">
+    <div><h1>${title}</h1><div class="sub-title">${sub||`Partners: <b>${names}</b>`}</div></div>
+    <div class="meta">${DATA.meta.company} · ${c.code} ${c.symbol} · ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}<br><span style="color:#aaa">Signed in as: <b>${CURRENT_USER?CURRENT_USER.name:'—'}</b></span></div>
+  </div>`;
+}
+function typeTag(t){return`<span class="tag ${t}">${TYPE_LABEL[t]||t}</span>`;}
+function rngSel(cur,fn){
+  const y=years();
+  return`<select class="rng" onchange="${fn}(this.value)">
+    <option value="all" ${cur==='all'?'selected':''}>All time</option>
+    <option value="year" ${cur==='year'?'selected':''}>This year</option>
+    <option value="month" ${cur==='month'?'selected':''}>This month</option>
+    ${y.map(yr=>`<option value="y:${yr}" ${cur==='y:'+yr?'selected':''}>Year ${yr}</option>`).join('')}
+  </select>`;
+}
+function printBtn(id){return`<button class="btn print-btn sm no-print" onclick="printEl('${id}')">⬇ Download / Print</button>`;}
+window.printEl=function(id){
+  const el=document.getElementById(id);
+  const title=document.querySelector('#main h1')?.textContent||'Report';
+  if(el)printReport(title,el);
+};
+
+/* ============================================================  DASHBOARD  */
+function vDash(){
+  const t=allTotals(),cash=cashBal(),inv=invVal(),ar=arBal();
+  const mt=totals(s=>inRange(s.date,'month'));
+  const recent=[...DATA.sales].sort((a,b)=>b.date<a.date?-1:1).slice(0,6);
+  const low=lowStock();
+  return`${tb('Dashboard')}
+  <div class="grid g4">
+    <div class="card kpi"><div class="lbl">Cash on hand</div><div class="val">${fmt(cash)}</div><div class="hint">GL 1010</div></div>
+    <div class="card kpi"><div class="lbl">Inventory value</div><div class="val">${fmt(inv)}</div><div class="hint">${DATA.inventory.length} items · GL 1200</div></div>
+    <div class="card kpi"><div class="lbl">Net profit (all-time)</div><div class="val ${t.net>=0?'pos':'neg'}">${fmt(t.net)}</div><div class="hint">Rev ${fmt(t.revenue)} − COGS ${fmt(t.cogs)} − Exp ${fmt(t.opex)}</div></div>
+    <div class="card kpi"><div class="lbl">Net profit (this month)</div><div class="val ${mt.net>=0?'pos':'neg'}">${fmt(mt.net)}</div><div class="hint">${mt.cnt} sale(s)</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:13px;">
+    <div class="card kpi"><div class="lbl">Accounts receivable</div><div class="val">${fmt(ar)}</div><div class="hint">GL 1100</div></div>
+    <div class="card kpi"><div class="lbl">Accounts payable</div><div class="val">${fmt(apBal())}</div><div class="hint">GL 2000</div></div>
+    <div class="card kpi"><div class="lbl">Partner capital</div><div class="val">${fmt(totalCap())}</div><div class="hint">${DATA.partners.length} partners</div></div>
+  </div>
+  <div class="sec">Partner profit allocation</div>
+  <div class="card"><table><thead><tr><th>Partner</th><th class="r">Net capital</th><th class="r">Ownership %</th><th class="r">Share of all-time net profit</th></tr></thead>
+  <tbody>${DATA.partners.map(p=>{const c=partnerNet(p),pct=totalCap()>0?c/totalCap():0;return`<tr><td>${p.name}</td><td class="r">${fmt(c)}</td><td class="r">${(pct*100).toFixed(2)}%</td><td class="r ${t.net>=0?'pos':'neg'}">${fmt(t.net*pct)}</td></tr>`;}).join('')}
+  </tbody></table></div>
+  <div class="grid g2" style="margin-top:18px;align-items:start;">
+    <div><div class="sec">Recent sales</div><div class="card">${recent.length===0?'<div class="empty">No sales yet. Go to Sales to record your first invoice.</div>':`
+      <table><thead><tr><th>Ref</th><th>Date</th><th>Item</th><th class="r">Total</th><th>Status</th></tr></thead>
+      <tbody>${recent.map(s=>{const it=invById(s.itemId);return`<tr><td class="mono" style="font-size:10px">${s.refNum||''}</td><td>${s.date}</td><td>${it?it.name:'—'}</td><td class="r">${fmt(s.total)}</td><td>${s.received?'<span class="tag ok">Received</span>':'<span class="tag warn">Pending</span>'}</td></tr>`;}).join('')}</tbody></table>`}</div></div>
+    <div><div class="sec">Low stock alerts</div><div class="card">${low.length===0?'<div class="empty">All items above reorder level. ✓</div>':`
+      <table><thead><tr><th>Item</th><th class="r">On hand</th><th class="r">Reorder at</th></tr></thead>
+      <tbody>${low.map(i=>`<tr><td>${i.name}</td><td class="r neg mono" style="font-weight:700">${i.qty}</td><td class="r">${i.reorderLevel}</td></tr>`).join('')}</tbody></table>`}</div></div>
+  </div>`;
+}
+
+/* ============================================================  INVENTORY  */
+function vInv(){
+  const items=DATA.inventory;
+  return`${tb('Inventory')}
+  <div class="tbar"><button class="btn" onclick="openModal('addItem')">+ Add item</button>${printBtn('inv-table')}</div>
+  <div id="inv-table">${items.length===0?'<div class="empty">No inventory items yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>GL</th><th>Item</th><th>SKU</th><th class="r">Qty</th><th class="r">Avg cost</th><th class="r">Sale price</th><th class="r">Stock value</th><th class="r">Reorder</th><th class="no-print"></th></tr></thead>
+    <tbody>${items.map(i=>`<tr>
+      <td><button class="gl-btn" onclick="openGL('1200')">1200</button></td>
+      <td style="font-weight:500">${i.name}</td><td class="mono" style="font-size:11px">${i.sku||'—'}</td>
+      <td class="r mono" style="font-weight:700;${i.reorderLevel!=null&&i.qty<=i.reorderLevel?'color:var(--rust)':''}">${fmtNum(i.qty)}</td>
+      <td class="r">${fmt(i.avgCost)}</td><td class="r">${fmt(i.salePrice)}</td>
+      <td class="r">${fmt(i.qty*i.avgCost)}</td><td class="r">${i.reorderLevel!=null?i.reorderLevel:'—'}</td>
+      <td class="no-print"><button class="ib" onclick="openModal('editItem','${i.id}')">edit</button> <button class="ib" onclick="delItem('${i.id}')">delete</button></td>
+    </tr>`).join('')}</tbody></table></div>`}</div>`;
+}
+function delItem(id){
+  if(DATA.purchases.some(p=>p.itemId===id)||DATA.sales.some(s=>s.itemId===id)){alert('Item has transactions. Cannot delete.');return;}
+  if(!confirm('Delete?'))return;
+  DATA.inventory=DATA.inventory.filter(i=>i.id!==id);render();
+}
+window.delItem=delItem;
+
+/* ============================================================  PURCHASES  */
+function vPur(){
+  const rows=[...DATA.purchases].sort((a,b)=>b.date<a.date?-1:1);
+  const total=round2(rows.reduce((a,p)=>a+p.total,0));
+  return`${tb('Purchases')}
+  <div class="tbar"><button class="btn" onclick="openModal('addPurchase')">+ Record purchase</button>
+    <button class="btn ghost" onclick="openGL('1200')">GL 1200 ↗</button>
+    ${printBtn('pur-table')}</div>
+  <div id="pur-table">${rows.length===0?'<div class="empty">No purchases yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Ref #</th><th>Date</th><th>Item</th><th class="r">Qty</th><th class="r">Unit cost</th><th class="r">Total</th><th>Vendor</th><th>By</th><th>Status</th><th class="no-print"></th></tr></thead>
+    <tbody>${rows.map(p=>{const it=invById(p.itemId);return`<tr>
+      <td class="mono" style="font-size:10.5px;font-weight:600">${p.refNum||'—'}</td>
+      <td>${p.date}</td><td>${it?it.name:'(deleted)'}</td><td class="r">${fmtNum(p.qty)}</td>
+      <td class="r">${fmt(p.unitCost)}</td><td class="r" style="font-weight:600">${fmt(p.total)}</td>
+      <td>${p.vendor||'—'}</td><td style="font-size:10.5px;color:var(--soft)">${p.by||'—'}</td>
+      <td>${p.paid?'<span class="tag ok">Paid</span>':`<span class="tag warn">Unpaid</span> <button class="ib no-print" onclick="markPaid('purchases','${p.id}')">mark paid</button>`}</td>
+      <td class="no-print"><button class="ib" onclick="delTx('purchases','${p.id}')">del</button></td>
+    </tr>`;}).join('')}
+    <tr style="font-weight:700;background:#F5F2EA;border-top:2px solid var(--line)">
+      <td colspan="5" style="text-align:right">TOTAL</td><td class="r">${fmt(total)}</td><td colspan="4"></td>
+    </tr>
+    </tbody></table></div>`}</div>`;
+}
+function markPaid(col,id){
+  const tx=DATA[col].find(x=>x.id===id);if(!tx)return;
+  if(col==='sales')tx.received=true;else tx.paid=true;
+  logActivity('Mark paid',`${col} #${tx.refNum||tx.id}`);
+  render();
+}
+window.markPaid=markPaid;
+function delTx(col,id){
+  if(!confirm('Delete this record? This cannot be undone.'))return;
+  const tx=DATA[col].find(x=>x.id===id);
+  logActivity('Deleted',`${col} #${tx?tx.refNum||tx.id:id}`);
+  DATA[col]=DATA[col].filter(x=>x.id!==id);render();
+}
+window.delTx=delTx;
+
+/* ============================================================  SALES  */
+function vSales(){
+  const rows=[...DATA.sales].sort((a,b)=>b.date<a.date?-1:1);
+  const totRev=round2(rows.reduce((a,s)=>a+s.total,0));
+  const totGP=round2(rows.reduce((a,s)=>a+s.total-(s.cost||0),0));
+  return`${tb('Sales')}
+  <div class="tbar"><button class="btn" onclick="openModal('addSale')">+ Record sale</button>
+    <button class="btn ghost" onclick="openGL('4000')">GL 4000 ↗</button>
+    <button class="btn ghost" onclick="openGL('5000')">GL 5000 ↗</button>
+    ${printBtn('sales-table')}</div>
+  <div id="sales-table">${rows.length===0?'<div class="empty">No sales yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Invoice #</th><th>Date</th><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th><th class="r">COGS</th><th class="r">Gross profit</th><th>Customer</th><th>By</th><th>Status</th><th class="no-print"></th></tr></thead>
+    <tbody>${rows.map(s=>{const it=invById(s.itemId),gp=round2(s.total-(s.cost||0));return`<tr>
+      <td class="mono" style="font-size:10.5px;font-weight:600">${s.refNum||'—'}</td>
+      <td>${s.date}</td><td>${it?it.name:'(deleted)'}</td><td class="r">${fmtNum(s.qty)}</td>
+      <td class="r">${fmt(s.unitPrice)}</td><td class="r" style="font-weight:600">${fmt(s.total)}</td>
+      <td class="r">${fmt(s.cost||0)}</td>
+      <td class="r ${gp>=0?'pos':'neg'}" style="font-weight:600">${fmt(gp)}</td>
+      <td>${s.customer||'—'}</td><td style="font-size:10.5px;color:var(--soft)">${s.by||'—'}</td>
+      <td>${s.received?'<span class="tag ok">Received</span>':`<span class="tag warn">Pending</span> <button class="ib no-print" onclick="markPaid('sales','${s.id}')">mark received</button>`}</td>
+      <td class="no-print"><button class="ib" onclick="delTx('sales','${s.id}')">del</button></td>
+    </tr>`;}).join('')}
+    <tr style="font-weight:700;background:#F5F2EA;border-top:2px solid var(--line)">
+      <td colspan="5" style="text-align:right">TOTAL</td><td class="r">${fmt(totRev)}</td><td></td><td class="r ${totGP>=0?'pos':'neg'}">${fmt(totGP)}</td><td colspan="4"></td>
+    </tr>
+    </tbody></table></div>`}</div>`;
+}
+
+/* ============================================================  EXPENSES  */
+function vExp(){
+  const rows=[...DATA.expenses].sort((a,b)=>b.date<a.date?-1:1);
+  const CoA=buildCoA();
+  const total=round2(rows.reduce((a,e)=>a+e.amount,0));
+  return`${tb('Expenses')}
+  <div class="tbar"><button class="btn" onclick="openModal('addExpense')">+ Record expense</button>
+    ${printBtn('exp-table')}</div>
+  <div id="exp-table">${rows.length===0?'<div class="empty">No expenses yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Ref</th><th>Date</th><th>GL</th><th>Category</th><th>Description</th><th class="r">Amount</th><th>By</th><th>Status</th><th class="no-print"></th></tr></thead>
+    <tbody>${rows.map(e=>{const ac=CoA.find(a=>a.category===e.category);return`<tr>
+      <td class="mono" style="font-size:10.5px;font-weight:600">${e.refNum||'—'}</td>
+      <td>${e.date}</td>
+      <td>${ac?`<button class="gl-btn" onclick="openGL('${ac.code}')">${ac.code}</button>`:'—'}</td>
+      <td>${e.category}</td><td>${e.description||'—'}</td>
+      <td class="r neg" style="font-weight:600">${fmt(e.amount)}</td>
+      <td style="font-size:10.5px;color:var(--soft)">${e.by||'—'}</td>
+      <td>${e.paid?'<span class="tag ok">Paid</span>':`<span class="tag warn">Unpaid</span> <button class="ib no-print" onclick="markPaid('expenses','${e.id}')">mark paid</button>`}</td>
+      <td class="no-print"><button class="ib" onclick="delTx('expenses','${e.id}')">del</button></td>
+    </tr>`;}).join('')}
+    <tr style="font-weight:700;background:#F5F2EA;border-top:2px solid var(--line)">
+      <td colspan="5" style="text-align:right">TOTAL EXPENSES</td><td class="r neg">${fmt(total)}</td><td colspan="3"></td>
+    </tr>
+    </tbody></table></div>`}</div>`;
+}
+
+/* ============================================================  ASSETS  */
+function vAssets(){
+  const rows=[...DATA.assets].sort((a,b)=>b.date<a.date?-1:1);
+  const assetCode=cat=>({'Equipment':'1500','Furniture & Fixtures':'1510','Vehicle':'1520','Property & Buildings':'1530','Computer & Technology':'1540'}[cat]||'1590');
+  return`${tb('Fixed Assets')}
+  <div class="tbar"><button class="btn" onclick="openModal('addAsset')">+ Add asset</button>
+    ${printBtn('ast-table')}</div>
+  <div id="ast-table">${rows.length===0?'<div class="empty">No fixed assets yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Ref</th><th>Date</th><th>GL</th><th>Asset</th><th>Category</th><th class="r">Cost</th><th>Note</th><th>By</th><th class="no-print"></th></tr></thead>
+    <tbody>${rows.map(a=>{const gc=assetCode(a.category);return`<tr>
+      <td class="mono" style="font-size:10.5px">AST-${a.id.slice(-5).toUpperCase()}</td>
+      <td>${a.date}</td><td><button class="gl-btn" onclick="openGL('${gc}')">${gc}</button></td>
+      <td style="font-weight:500">${a.name}</td><td>${a.category}</td><td class="r">${fmt(a.cost)}</td><td>${a.note||'—'}</td>
+      <td style="font-size:10.5px;color:var(--soft)">${a.by||'—'}</td>
+      <td class="no-print"><button class="ib" onclick="delTx('assets','${a.id}')">del</button></td>
+    </tr>`;}).join('')}</tbody></table></div>`}</div>
+  <div class="note">Total fixed assets: <b>${fmt(faVal())}</b></div>`;
+}
+
+/* ============================================================  PARTNERS  */
+function vPartners(){
+  const CoA=buildCoA();
+  return`${tb('Partners & Capital','Fully dynamic — add, rename or remove partners and investment amounts at any time.')}
+  <div class="grid g3">
+    ${DATA.partners.map(p=>{
+      const ac=CoA.find(a=>a.partnerId===p.id);
+      const net=partnerNet(p),pct=totalCap()>0?net/totalCap():0;
+      return`<div class="pcard">
+        <div style="font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--soft)">Partner · GL ${ac?ac.code:'—'} · ${(pct*100).toFixed(1)}% ownership</div>
+        <div class="pname">${p.name}</div>
+        <div class="sl"><span>Total contributed</span><span class="mono">${fmt(p.capital.reduce((a,c)=>a+c.amount,0))}</span></div>
+        <div class="sl"><span>Total withdrawn</span><span class="mono neg">${fmt(p.withdrawals.reduce((a,w)=>a+w.amount,0))}</span></div>
+        <div class="sl tot"><span>Net capital balance</span><span class="mono">${fmt(net)}</span></div>
+        <div class="pact">
+          <button class="btn sm ghost" onclick="openModal('editPartner','${p.id}')">✎ Edit name</button>
+          <button class="btn sm" onclick="openModal('addCapital','${p.id}')">+ Add capital</button>
+          <button class="btn sm ghost" onclick="openModal('addWithdrawal','${p.id}')">Withdrawal</button>
+          ${ac?`<button class="btn sm teal" onclick="openGL('${ac.code}')">GL ↗</button>`:''}
+          <button class="btn sm danger" onclick="delPartner('${p.id}')">Remove</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="sec" style="margin-top:24px;">Add new partner</div>
+  <div class="card">
+    <div class="frm-row">
+      <div class="fld"><label>Partner name</label><input id="np_name" placeholder="Full name"></div>
+      <div class="fld"><label>Initial capital (${curSym()})</label><input id="np_amt" type="number" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="fld"><label>Date</label><input id="np_date" type="date" value="${todayISO()}"></div>
+      <div class="fld"><label>Note</label><input id="np_note" placeholder="Initial investment"></div>
+    </div>
+    <button class="btn" onclick="addPartner()">Add partner</button>
+  </div>
+  <div class="sec" style="margin-top:24px;">Ownership & profit summary ${printBtn('partners-summary')}</div>
+  <div id="partners-summary"><div class="card"><table><thead><tr><th>Partner</th><th>GL Account</th><th class="r">Net capital</th><th class="r">Ownership %</th><th class="r">Share of all-time net profit (${fmt(allTotals().net)})</th></tr></thead>
+  <tbody>
+  ${DATA.partners.map(p=>{
+    const ac=CoA.find(a=>a.partnerId===p.id);
+    const net=partnerNet(p),pct=totalCap()>0?net/totalCap():0,t=allTotals();
+    return`<tr><td>${p.name}</td><td>${ac?`<button class="gl-btn" onclick="openGL('${ac.code}')">${ac.code}</button>`:'—'}</td>
+      <td class="r">${fmt(net)}</td><td class="r">${(pct*100).toFixed(2)}%</td>
+      <td class="r ${t.net>=0?'pos':'neg'}">${fmt(t.net*pct)}</td></tr>`;
+  }).join('')}
+  <tr style="font-weight:700;border-top:2px solid var(--ink)">
+    <td colspan="2">TOTAL</td><td class="r">${fmt(totalCap())}</td><td class="r">100%</td><td class="r ${allTotals().net>=0?'pos':'neg'}">${fmt(allTotals().net)}</td>
+  </tr>
+  </tbody></table></div></div>
+  <div class="sec">Capital history</div>
+  <div class="card"><table><thead><tr><th>Date</th><th>Partner</th><th>Type</th><th>Note</th><th>By</th><th class="r">Amount</th></tr></thead>
+  <tbody>${DATA.partners.flatMap(p=>[
+    ...p.capital.map(c=>({date:c.date,name:p.name,type:'Contribution',note:c.note,amount:c.amount,sign:1,by:c.by})),
+    ...p.withdrawals.map(w=>({date:w.date,name:p.name,type:'Withdrawal',note:w.note,amount:w.amount,sign:-1,by:w.by}))
+  ]).sort((a,b)=>b.date<a.date?-1:1).map(r=>`<tr>
+    <td>${r.date}</td><td>${r.name}</td>
+    <td><span class="tag ${r.sign>0?'ok':'warn'}">${r.type}</span></td>
+    <td>${r.note||'—'}</td><td style="font-size:10.5px;color:var(--soft)">${r.by||'—'}</td>
+    <td class="r ${r.sign>0?'pos':'neg'}">${r.sign>0?fmt(r.amount):'('+fmt(r.amount)+')'}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+}
+function addPartner(){
+  const name=document.getElementById('np_name').value.trim();if(!name){alert('Enter name.');return;}
+  const rawAmt=parseFloat(document.getElementById('np_amt').value)||0;
+  const baseAmt=disp2base(rawAmt);
+  const date=document.getElementById('np_date').value||todayISO();
+  const note=document.getElementById('np_note').value.trim()||'Initial investment';
+  const p={id:uid(),name,capital:[],withdrawals:[]};
+  if(baseAmt>0)p.capital.push({id:uid(),date,amount:baseAmt,note,by:CURRENT_USER?.name});
+  DATA.partners.push(p);
+  logActivity('Added partner',name);render();
+}
+function delPartner(id){
+  const p=DATA.partners.find(x=>x.id===id);if(!p)return;
+  if(!confirm(`Remove ${p.name}?`))return;
+  logActivity('Removed partner',p.name);
+  DATA.partners=DATA.partners.filter(x=>x.id!==id);render();
+}
+window.addPartner=addPartner;window.delPartner=delPartner;
+
+/* ============================================================  CHART OF ACCOUNTS  */
+function vChart(){
+  const CoA=buildCoA();
+  const TO=['A','L','E','R','C','X','O'];
+  const TN={A:'Assets',L:'Liabilities',E:'Equity',R:'Revenue',C:'Cost of Goods Sold',X:'Operating & Other Expenses',O:'Custom Accounts'};
+  const groups={};TO.forEach(t=>groups[t]=[]);
+  CoA.forEach(a=>{if(groups[a.type])groups[a.type].push(a);});
+  let h=`${tb('Chart of Accounts','Full A–Z chart — click Open Ledger on any account to see all transactions with running balance.')}
+  <div class="tbar"><button class="btn ghost" onclick="openModal('addGLAcct')">+ Add custom account</button>${printBtn('coa-table')}</div>
+  <div id="coa-table">`;
+  TO.forEach(t=>{
+    const accts=groups[t];if(!accts.length&&t!=='O')return;
+    const rows=accts.map(a=>{const{totalDr,totalCr,balance}=getAcctLedger(a.code);return{a,totalDr,totalCr,balance};});
+    h+=`<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><div style="font-family:Georgia,serif;font-size:15px">${TN[t]}</div>${typeTag(t)}</div>
+    <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th style="width:72px">Code</th><th>Account name</th><th>Group</th><th class="r">Total debits</th><th class="r">Total credits</th><th class="r">Balance</th><th style="width:110px" class="no-print"></th></tr></thead>
+    <tbody>${rows.length===0?`<tr><td colspan="7" style="text-align:center;color:var(--soft);padding:12px">No accounts yet.</td></tr>`:
+    rows.map(({a,totalDr,totalCr,balance})=>`<tr>
+      <td><span class="mono" style="font-size:11.5px;font-weight:700;cursor:pointer;color:var(--teal)" onclick="openGL('${a.code}')">${a.code}</span></td>
+      <td style="font-weight:500">${a.name}</td>
+      <td style="font-size:11px;color:var(--soft)">${a.group}</td>
+      <td class="r">${totalDr>0?fmt(totalDr):'—'}</td>
+      <td class="r">${totalCr>0?fmt(totalCr):'—'}</td>
+      <td class="r ${balance>0?'pos':balance<0?'neg':''}" style="font-weight:600">${balance!==0?fmt(balance):'—'}</td>
+      <td class="no-print"><button class="btn sm teal" onclick="openGL('${a.code}')">Open Ledger ↗</button></td>
+    </tr>`).join('')}
+    </tbody></table></div></div>`;
+  });
+  return h+'</div>';
+}
+
+/* ============================================================  GL ACCOUNT DRILL-DOWN  */
+function vGL(code){
+  const{acct,lines,totalDr,totalCr,balance}=getAcctLedger(code);
+  if(!acct)return`<p>Account not found: ${code}</p>`;
+  const tableId='gl-detail-'+code;
+  return`<div class="breadcrumb"><a onclick="goTo('chart')">Chart of Accounts</a><span>›</span><span>${acct.code} — ${acct.name}</span></div>
+  ${tb(`${acct.code} — ${acct.name}`)}
+  <div class="tbar no-print">${printBtn(tableId)}</div>
+  <div id="${tableId}">
+  <div class="acct-hdr"><div><div class="ac">${acct.code} · ${acct.group}</div><div class="an">${acct.name}</div></div><div>${typeTag(acct.type)}</div></div>
+  <div class="acct-strip">
+    <div><span class="bl">Total Debits</span><span class="bv">${fmt(totalDr)}</span></div>
+    <div><span class="bl">Total Credits</span><span class="bv">${fmt(totalCr)}</span></div>
+    <div><span class="bl">Balance</span><span class="bv ${balance>=0?'pos':'neg'}">${fmt(balance)}</span></div>
+    <div><span class="bl">Normal</span><span class="bv" style="font-size:12px;text-transform:capitalize">${acct.normal}</span></div>
+    <div><span class="bl">Transactions</span><span class="bv" style="font-size:13px">${lines.length}</span></div>
+  </div>
+  ${lines.length===0?'<div class="empty" style="margin-top:12px">No transactions posted to this account yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden;margin-top:0;border-top:none;border-radius:0 0 6px 6px">
+    <table><thead><tr><th style="width:86px">Date</th><th style="width:110px">Reference</th><th>Description</th><th>Entered by</th><th class="r" style="width:135px">Debit ${curSym()}</th><th class="r" style="width:135px">Credit ${curSym()}</th><th class="r" style="width:145px">Running balance</th></tr></thead>
+    <tbody>
+    ${lines.map((ln,i)=>`<tr style="${i===lines.length-1?'font-weight:600;background:#F0ECDE':''}">
+      <td>${ln.date}</td>
+      <td class="mono" style="font-size:10px;color:var(--soft)">${ln.ref}</td>
+      <td>${ln.desc}</td>
+      <td style="font-size:10.5px;color:var(--soft)">${ln.by||'—'}</td>
+      <td class="r mono">${ln.dr>0?fmt(ln.dr):'—'}</td>
+      <td class="r mono">${ln.cr>0?fmt(ln.cr):'—'}</td>
+      <td class="r mono ${ln.balance>=0?'pos':'neg'}" style="font-weight:600">${fmt(ln.balance)}</td>
+    </tr>`).join('')}
+    <tr style="background:#F5F2EA;font-weight:700;border-top:2px solid var(--ink)">
+      <td colspan="4" style="text-align:right;padding-right:12px">CLOSING BALANCE</td>
+      <td class="r">${fmt(totalDr)}</td><td class="r">${fmt(totalCr)}</td>
+      <td class="r ${balance>=0?'pos':'neg'}">${fmt(balance)}</td>
+    </tr>
+    </tbody></table>
+  </div>`}
+  </div>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+    <button class="btn ghost" onclick="goTo('chart')">← Chart of Accounts</button>
+    <button class="btn ghost" onclick="goTo('ledger')">Full Journal</button>
+  </div>`;
+}
+
+/* ============================================================  GENERAL LEDGER  */
+function vLedger(){
+  const journal=buildJournal();
+  const CoA=buildCoA();
+  return`${tb('General Ledger — Full Journal')}
+  <div class="tbar">${printBtn('journal-table')}</div>
+  <div id="journal-table">${journal.length===0?'<div class="empty">No journal entries yet.</div>':`
+  <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th style="width:86px">Date</th><th style="width:110px">Reference</th><th>Description</th><th>By</th><th style="width:85px">Account</th><th class="r">Debit ${curSym()}</th><th class="r">Credit ${curSym()}</th></tr></thead>
+  <tbody>${journal.flatMap(je=>je.lines.map((ln,i)=>{
+    const ac=CoA.find(a=>a.code===ln.code);
+    return`<tr ${i===0?'style="border-top:2px solid #EEE9D8"':''}>
+      <td>${i===0?je.date:''}</td>
+      <td class="mono" style="font-size:10px;color:var(--soft)">${i===0?je.ref:''}</td>
+      <td style="${i>0?'padding-left:20px;color:var(--soft)':''}">${i>0?'↳ ':''}</span>${je.desc}</td>
+      <td style="font-size:10px;color:var(--soft)">${i===0?je.by||'—':''}</td>
+      <td><button class="gl-btn" onclick="openGL('${ln.code}')">${ln.code}</button><div style="font-size:9px;color:var(--soft)">${ac?ac.name.slice(0,20):''}</div></td>
+      <td class="r">${ln.dr>0?fmt(ln.dr):'—'}</td>
+      <td class="r">${ln.cr>0?fmt(ln.cr):'—'}</td>
+    </tr>`;
+  })).join('')}
+  </tbody></table></div>`}</div>`;
+}
+
+/* ============================================================  INCOME STATEMENT  */
+let IR='all';
+function setIR(v){IR=v;render();}
+window.setIR=setIR;
+function vIncome(){
+  const t=totals(s=>inRange(s.date,IR));
+  const CoA=buildCoA();
+  return`${tb('Income Statement')}
+  <div class="tbar">${rngSel(IR,'setIR')}${printBtn('income-stmt')}</div>
+  <div id="income-stmt">
+  <div class="card" style="max-width:680px">
+    <div class="sh">Revenue <button class="gl-btn no-print" onclick="openGL('4000')">GL 4000 ↗</button></div>
+    <div class="sl sub"><span>Sales revenue</span><span class="mono">${fmt(t.revenue)}</span></div>
+    <div class="sl tot"><span>Total Revenue</span><span class="mono">${fmt(t.revenue)}</span></div>
+    <div class="sh">Cost of Goods Sold <button class="gl-btn no-print" onclick="openGL('5000')">GL 5000 ↗</button></div>
+    <div class="sl sub"><span>Cost of goods sold</span><span class="mono">(${fmt(t.cogs)})</span></div>
+    <div class="sl tot"><span>Gross Profit</span><span class="mono ${t.gross>=0?'pos':'neg'}">${fmt(t.gross)}</span></div>
+    <div class="sh">Operating Expenses</div>
+    ${DATA.expenseCategories.map(cat=>{
+      const ac=CoA.find(a=>a.category===cat);
+      const amt=DATA.expenses.filter(e=>e.category===cat&&inRange(e.date,IR)).reduce((a,e)=>a+e.amount,0);
+      return`<div class="sl sub ${!amt?'':''}"><span>${cat}${ac?` <button class="gl-btn no-print" onclick="openGL('${ac.code}')">${ac.code} ↗</button>`:''}</span><span class="mono">${amt?'('+fmt(amt)+')':'—'}</span></div>`;
+    }).join('')}
+    <div class="sl tot"><span>Total Operating Expenses</span><span class="mono">(${fmt(t.opex)})</span></div>
+    <div class="sl tot" style="font-size:15px;padding:8px 0"><span>NET PROFIT / (LOSS)</span><span class="mono ${t.net>=0?'pos':'neg'}">${fmt(t.net)}</span></div>
+  </div>
+  <div class="sec">Profit allocation to partners</div>
+  <div class="card" style="max-width:680px">
+    ${DATA.partners.map(p=>{const c=partnerNet(p),pct=totalCap()>0?c/totalCap():0;return`<div class="sl"><span>${p.name} (${(pct*100).toFixed(1)}%)</span><span class="mono ${t.net>=0?'pos':'neg'}">${fmt(t.net*pct)}</span></div>`;}).join('')}
+  </div>
+  </div>`;
+}
+
+/* ============================================================  BALANCE SHEET  */
+function vBalance(){
+  const cash=cashBal(),ar=arBal(),inv=invVal(),fa=faVal();
+  const ta=round2(cash+ar+inv+fa);
+  const ap=apBal(),cap=totalCap(),re=retEarnings();
+  const te=round2(cap+re),tl=round2(ap+te);
+  const CoA=buildCoA();
+  return`${tb('Balance Sheet')}
+  <div class="tbar">${printBtn('balance-sheet')}</div>
+  <div id="balance-sheet">
+  <div class="grid g2">
+    <div class="card">
+      <div class="sh">Current Assets</div>
+      <div class="sl sub"><span>Cash in hand <button class="gl-btn no-print" onclick="openGL('1010')">1010 ↗</button></span><span class="mono">${fmt(cash)}</span></div>
+      <div class="sl sub"><span>Accounts receivable <button class="gl-btn no-print" onclick="openGL('1100')">1100 ↗</button></span><span class="mono">${fmt(ar)}</span></div>
+      <div class="sl sub"><span>Inventory <button class="gl-btn no-print" onclick="openGL('1200')">1200 ↗</button></span><span class="mono">${fmt(inv)}</span></div>
+      <div class="sh">Fixed Assets</div>
+      <div class="sl sub"><span>Equipment <button class="gl-btn no-print" onclick="openGL('1500')">1500 ↗</button></span><span class="mono">${fmt(acctBal('1500'))}</span></div>
+      <div class="sl sub"><span>Furniture & Fixtures <button class="gl-btn no-print" onclick="openGL('1510')">1510 ↗</button></span><span class="mono">${fmt(acctBal('1510'))}</span></div>
+      <div class="sl sub"><span>Vehicles <button class="gl-btn no-print" onclick="openGL('1520')">1520 ↗</button></span><span class="mono">${fmt(acctBal('1520'))}</span></div>
+      <div class="sl sub"><span>Property & Buildings <button class="gl-btn no-print" onclick="openGL('1530')">1530 ↗</button></span><span class="mono">${fmt(acctBal('1530'))}</span></div>
+      <div class="sl sub"><span>Computer & Technology <button class="gl-btn no-print" onclick="openGL('1540')">1540 ↗</button></span><span class="mono">${fmt(acctBal('1540'))}</span></div>
+      <div class="sl tot"><span>TOTAL ASSETS</span><span class="mono">${fmt(ta)}</span></div>
+    </div>
+    <div class="card">
+      <div class="sh">Current Liabilities</div>
+      <div class="sl sub"><span>Accounts payable <button class="gl-btn no-print" onclick="openGL('2000')">2000 ↗</button></span><span class="mono">${fmt(ap)}</span></div>
+      <div class="sl sub"><span>Short-term loan <button class="gl-btn no-print" onclick="openGL('2200')">2200 ↗</button></span><span class="mono">${fmt(acctBal('2200'))}</span></div>
+      <div class="sl sub"><span>Tax payable <button class="gl-btn no-print" onclick="openGL('2300')">2300 ↗</button></span><span class="mono">${fmt(acctBal('2300'))}</span></div>
+      <div class="sh">Long-term Liabilities</div>
+      <div class="sl sub"><span>Long-term loan <button class="gl-btn no-print" onclick="openGL('2800')">2800 ↗</button></span><span class="mono">${fmt(acctBal('2800'))}</span></div>
+      <div class="sl tot"><span>TOTAL LIABILITIES</span><span class="mono">${fmt(ap)}</span></div>
+      <div class="sh">Partners' Equity</div>
+      ${DATA.partners.map(p=>{const ac=CoA.find(a=>a.partnerId===p.id);return`<div class="sl sub"><span>${p.name} ${ac?`<button class="gl-btn no-print" onclick="openGL('${ac.code}')">${ac.code} ↗</button>`:''}</span><span class="mono">${fmt(partnerNet(p))}</span></div>`;}).join('')}
+      <div class="sl sub"><span>Retained earnings (net profit)</span><span class="mono ${re>=0?'pos':'neg'}">${fmt(re)}</span></div>
+      <div class="sl tot"><span>TOTAL EQUITY</span><span class="mono">${fmt(te)}</span></div>
+      <div class="sl tot" style="font-size:14px"><span>TOTAL LIABILITIES & EQUITY</span><span class="mono">${fmt(tl)}</span></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:8px">${Math.abs(ta-tl)<0.05?'✓ Books are balanced.':'⚠ Imbalance: '+fmt(ta-tl)}</div>
+  </div>`;
+}
+
+/* ============================================================  CASH FLOW  */
+let CFR='all';
+function setCFR(v){CFR=v;render();}
+window.setCFR=setCFR;
+function vCF(){
+  const f=x=>inRange(x.date,CFR);
+  const sIn=round2(DATA.sales.filter(s=>s.received&&f(s)).reduce((a,s)=>a+s.total,0));
+  const pOut=round2(DATA.purchases.filter(p=>p.paid&&f(p)).reduce((a,p)=>a+p.total,0));
+  const eOut=round2(DATA.expenses.filter(e=>e.paid&&f(e)).reduce((a,e)=>a+e.amount,0));
+  const op=round2(sIn-pOut-eOut);
+  const aOut=round2(DATA.assets.filter(f).reduce((a,x)=>a+x.cost,0));
+  const cont=round2(DATA.partners.flatMap(p=>p.capital).filter(f).reduce((a,c)=>a+c.amount,0));
+  const with_=round2(DATA.partners.flatMap(p=>p.withdrawals).filter(f).reduce((a,w)=>a+w.amount,0));
+  const fin=round2(cont-with_);const net=round2(op-aOut+fin);
+  return`${tb('Cash Flow Statement')}
+  <div class="tbar">${rngSel(CFR,'setCFR')}${printBtn('cf-stmt')}</div>
+  <div id="cf-stmt"><div class="card" style="max-width:680px">
+    <div class="sh">Operating activities</div>
+    <div class="sl sub"><span>Cash received from customers</span><span class="mono">${fmt(sIn)}</span></div>
+    <div class="sl sub"><span>Cash paid for stock purchases</span><span class="mono">(${fmt(pOut)})</span></div>
+    <div class="sl sub"><span>Cash paid for expenses</span><span class="mono">(${fmt(eOut)})</span></div>
+    <div class="sl tot"><span>Net cash — operating</span><span class="mono ${op>=0?'pos':'neg'}">${fmt(op)}</span></div>
+    <div class="sh">Investing activities</div>
+    <div class="sl sub"><span>Cash paid for fixed assets</span><span class="mono">(${fmt(aOut)})</span></div>
+    <div class="sl tot"><span>Net cash — investing</span><span class="mono ${-aOut>=0?'pos':'neg'}">${fmt(-aOut)}</span></div>
+    <div class="sh">Financing activities</div>
+    <div class="sl sub"><span>Partner capital contributions</span><span class="mono">${fmt(cont)}</span></div>
+    <div class="sl sub"><span>Partner withdrawals</span><span class="mono">(${fmt(with_)})</span></div>
+    <div class="sl tot"><span>Net cash — financing</span><span class="mono ${fin>=0?'pos':'neg'}">${fmt(fin)}</span></div>
+    <div class="sl tot" style="font-size:15px;padding:8px 0"><span>NET CHANGE IN CASH</span><span class="mono ${net>=0?'pos':'neg'}">${fmt(net)}</span></div>
+  </div>
+  <div class="note" style="margin-top:8px">Cash balance (GL 1010, all-time): <b>${fmt(cashBal())}</b></div>
+  </div>`;
+}
+
+/* ============================================================  ACTIVITY LOG  */
+function vActivity(){
+  const log=DATA.activityLog||[];
+  return`${tb('Activity Log','All actions by all users are recorded here automatically.')}
+  <div class="tbar">${printBtn('act-log')}<button class="btn danger sm" onclick="clearLog()">Clear log</button></div>
+  <div id="act-log"><div class="card">${log.length===0?'<div class="empty">No activity recorded yet.</div>':
+    log.map(e=>`<div class="act-log-row">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span><span class="act-who">${e.user}</span> — ${e.action}: <span style="color:var(--ink-soft)">${e.detail||''}</span></span>
+        <span class="act-when">${new Date(e.ts).toLocaleString('en-US',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+    </div>`).join('')
+  }</div></div>`;
+}
+function clearLog(){if(!confirm('Clear activity log?'))return;DATA.activityLog=[];render();}
+window.clearLog=clearLog;
+
+/* ============================================================  SETTINGS  */
+function vSettings(){
+  const c=DATA.currencies;const disp=DATA.meta.displayCurrency;
+  return`${tb('Settings & Currency Exchange')}
+  <div class="sec">Currency display <span class="h">Switch display currency instantly — all amounts convert in real time</span></div>
+  <div class="card">
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:12px;font-weight:600">Active display currency:</span>
+      ${c.map(cur=>`<button class="btn sm ${disp===cur.code?'gold':'ghost'}" onclick="setDispCur('${cur.code}')">${cur.symbol} ${cur.code}</button>`).join('')}
+      <button class="btn ghost sm" onclick="openModal('addCurrency')">+ Add currency</button>
+    </div>
+    <div class="note" style="margin-bottom:12px">Base storage currency: <b>Afghan Afghani (AFN ؋)</b>. All amounts stored in AFN. Enter exchange rate = how many AFN equals 1 unit of that currency.</div>
+    ${c.map(cur=>`<div class="cur-row">
+      <div style="font-family:ui-monospace,monospace;font-size:18px;font-weight:700;width:32px">${cur.symbol}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${cur.code} — ${cur.name}</div>
+        <div style="font-size:10.5px;color:var(--soft)">1 ${cur.code} = ؋<span id="rd-${cur.code}">${cur.rateToBase}</span></div>
+      </div>
+      ${cur.code==='AFN'?`<span style="font-size:11.5px;color:var(--soft)">Base currency (rate = 1, fixed)</span>`:`
+      <div style="display:flex;align-items:center;gap:8px">
+        <label style="font-size:10px;color:var(--soft)">1 ${cur.code} =</label>
+        <input class="cur-rate-in" id="rate-${cur.code}" type="number" value="${cur.rateToBase}" step="0.0001" min="0.0001" onchange="updateRate('${cur.code}',this.value)">
+        <label style="font-size:10px;color:var(--soft)">AFN</label>
+        <button class="btn sm danger" onclick="removeCur('${cur.code}')">Remove</button>
+      </div>`}
+    </div>`).join('')}
+  </div>
+
+  <div class="sec">Company</div>
+  <div class="card">
+    <div class="frm-row"><div class="fld"><label>Company name</label><input id="compName" value="${DATA.meta.company}"></div></div>
+    <button class="btn" onclick="saveCompany()">Save</button>
+  </div>
+
+  <div class="sec">Expense categories <span class="h">Each becomes a numbered GL account (6001, 6002…)</span></div>
+  <div class="card">
+    <div class="frm-row"><div class="fld"><label>Add category</label><input id="newCat" placeholder="e.g. Insurance, Security…"></div></div>
+    <button class="btn ghost" onclick="addCat()">Add</button>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+      ${DATA.expenseCategories.map((c,i)=>`<span class="tag ok" style="padding:3px 10px;font-size:11px">${c} <span style="cursor:pointer;margin-left:4px;color:var(--rust)" onclick="removeCat(${i})">✕</span></span>`).join('')}
+    </div>
+  </div>
+
+  <div class="sec">Multi-user access</div>
+  <div class="card">
+    <div class="note" style="margin-top:0;margin-bottom:8px">Data is stored in <b>shared cloud storage</b> — everyone who opens this app sees and edits the same data in real time. To give someone access, simply share the link to this file.</div>
+    <div style="background:#F0EAF5;border:1px solid #D4C5E2;border-radius:5px;padding:10px 14px;font-size:12px">
+      <b>Current signed-in users see shared data automatically.</b> Any change made by one user is saved and visible to all others within seconds. No separate login server needed — user names are for the activity log only.
+    </div>
+  </div>
+
+  <div class="sec">Data management</div>
+  <div class="card">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn ghost" onclick="exportData()">⬇ Export backup (.json)</button>
+      <button class="btn danger" onclick="resetData()">⚠ Reset all data</button>
+    </div>
+  </div>`;
+}
+function setDispCur(c){DATA.meta.displayCurrency=c;render();}
+function updateRate(code,val){const c=DATA.currencies.find(x=>x.code===code);if(c){c.rateToBase=parseFloat(val)||c.rateToBase;}const d=document.getElementById('rd-'+code);if(d)d.textContent=c?c.rateToBase:'';saveData();renderNav();}
+function removeCur(code){if(DATA.meta.displayCurrency===code){alert('Switch display currency first.');return;}if(!confirm('Remove?'))return;DATA.currencies=DATA.currencies.filter(c=>c.code!==code);render();}
+function saveCompany(){DATA.meta.company=document.getElementById('compName').value||'Safi Group';render();}
+function addCat(){const v=document.getElementById('newCat').value.trim();if(v&&!DATA.expenseCategories.includes(v))DATA.expenseCategories.push(v);render();}
+function removeCat(i){if(!confirm('Remove?'))return;DATA.expenseCategories.splice(i,1);render();}
+function exportData(){const b=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='safi-group-backup.json';a.click();URL.revokeObjectURL(u);}
+function resetData(){if(!confirm('Erase ALL data?'))return;DATA=DEFAULT_DATA();saveData();render();}
+window.setDispCur=setDispCur;window.updateRate=updateRate;window.removeCur=removeCur;
+window.saveCompany=saveCompany;window.addCat=addCat;window.removeCat=removeCat;
+window.exportData=exportData;window.resetData=resetData;
+
+/* ============================================================  MODALS  */
+function openModal(type,ctx){
+  const bg=document.createElement('div');bg.className='modal-bg';bg.id='modalBg';
+  bg.onclick=e=>{if(e.target.id==='modalBg')closeModal();};
+  bg.innerHTML=mHTML(type,ctx);
+  document.body.appendChild(bg);
+}
+function closeModal(){const m=document.getElementById('modalBg');if(m)m.remove();}
+window.openModal=openModal;window.closeModal=closeModal;
+
+function mHTML(type,ctx){
+  const sym=curSym(),rate=curInfo().rateToBase,code=curInfo().code;
+  const rateNote=`<div class="note" style="margin-bottom:4px">Amounts in ${code}. 1 ${code} = ؋${rate}.</div>`;
+  if(type==='addItem'||type==='editItem'){
+    const ed=type==='editItem',it=ed?invById(ctx):null;
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span>
+      <h3>${ed?'Edit':'Add'} inventory item</h3>
+      <div class="frm-row"><div class="fld"><label>Item name</label><input id="m_name" value="${it?it.name:''}"></div><div class="fld"><label>SKU</label><input id="m_sku" value="${it?it.sku||'':''}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Sale price (${sym})</label><input id="m_sale" type="number" step="0.01" value="${it?base2disp(it.salePrice):''}"></div><div class="fld"><label>Reorder level (qty)</label><input id="m_reorder" type="number" value="${it&&it.reorderLevel!=null?it.reorderLevel:''}"></div></div>
+      ${!ed?`${rateNote}<div class="frm-row"><div class="fld"><label>Opening qty</label><input id="m_qty" type="number" value="0"></div><div class="fld"><label>Opening unit cost (${sym})</label><input id="m_cost" type="number" step="0.01" value="0"></div></div>`:''}
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="${ed?`svEditItem('${ctx}')`:' svNewItem()'}">${ed?'Save':'Add item'}</button></div>
+    </div>`;
+  }
+  if(type==='addPurchase'){
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Record purchase</h3>
+      ${DATA.inventory.length===0?'<div class="empty">Add an inventory item first.</div>':`
+      ${rateNote}
+      <div class="frm-row"><div class="fld"><label>Purchase ref # (auto)</label><input id="m_ref" placeholder="Auto-assigned" readonly style="background:#f5f5f5"></div><div class="fld"><label>Date</label><input id="m_date" type="date" value="${todayISO()}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Item</label><select id="m_item">${DATA.inventory.map(i=>`<option value="${i.id}">${i.name} (${fmtNum(i.qty)} in stock)</option>`).join('')}</select></div></div>
+      <div class="frm-row"><div class="fld"><label>Quantity</label><input id="m_qty" type="number" min="0.001" step="any"></div><div class="fld"><label>Unit cost (${sym})</label><input id="m_uc" type="number" min="0" step="0.01"></div></div>
+      <div class="frm-row"><div class="fld"><label>Vendor</label><input id="m_vendor"></div><div class="fld"><label>Payment</label><select id="m_paid"><option value="1">Paid (cash → GL 1010)</option><option value="0">Unpaid (AP → GL 2000)</option></select></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svPurchase()">Record</button></div>`}
+    </div>`;
+  }
+  if(type==='addSale'){
+    const first=DATA.inventory[0];
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Record sale / invoice</h3>
+      ${DATA.inventory.length===0?'<div class="empty">Add an inventory item first.</div>':`
+      ${rateNote}
+      <div class="frm-row"><div class="fld"><label>Invoice # (auto)</label><input id="m_ref" placeholder="Auto-assigned" readonly style="background:#f5f5f5"></div><div class="fld"><label>Date</label><input id="m_date" type="date" value="${todayISO()}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Item</label><select id="m_item" onchange="pfSale()">${DATA.inventory.map(i=>`<option value="${i.id}" data-price="${base2disp(i.salePrice)}">${i.name} (${fmtNum(i.qty)} in stock)</option>`).join('')}</select></div><div class="fld"><label>Customer</label><input id="m_customer"></div></div>
+      <div class="frm-row"><div class="fld"><label>Quantity</label><input id="m_qty" type="number" min="0.001" step="any"></div><div class="fld"><label>Unit price (${sym})</label><input id="m_up" type="number" min="0" step="0.01" value="${first?base2disp(first.salePrice):''}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Payment status</label><select id="m_rcv"><option value="1">Cash received → GL 1010</option><option value="0">On credit (AR) → GL 1100</option></select></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svSale()">Record sale</button></div>`}
+    </div>`;
+  }
+  if(type==='addExpense'){
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Record expense</h3>
+      ${rateNote}
+      <div class="frm-row"><div class="fld"><label>Category</label><select id="m_cat">${DATA.expenseCategories.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="fld"><label>Date</label><input id="m_date" type="date" value="${todayISO()}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Description</label><input id="m_desc"></div><div class="fld"><label>Amount (${sym})</label><input id="m_amt" type="number" min="0" step="0.01"></div></div>
+      <div class="frm-row"><div class="fld"><label>Payment</label><select id="m_paid"><option value="1">Paid (cash → GL 1010)</option><option value="0">Unpaid (AP → GL 2000)</option></select></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svExpense()">Record</button></div>
+    </div>`;
+  }
+  if(type==='addAsset'){
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Add fixed asset</h3>
+      ${rateNote}
+      <div class="frm-row"><div class="fld"><label>Asset name</label><input id="m_name"></div><div class="fld"><label>Category / GL</label><select id="m_cat">${DATA.assetCategories.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+      <div class="frm-row"><div class="fld"><label>Cost (${sym})</label><input id="m_cost" type="number" min="0" step="0.01"></div><div class="fld"><label>Date acquired</label><input id="m_date" type="date" value="${todayISO()}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Note (optional)</label><input id="m_note"></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svAsset()">Add</button></div>
+    </div>`;
+  }
+  if(type==='addCapital'||type==='addWithdrawal'){
+    const isCap=type==='addCapital',p=DATA.partners.find(x=>x.id===ctx);
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span>
+      <h3>${isCap?'Capital contribution':'Owner withdrawal'} — ${p.name}</h3>
+      ${rateNote}
+      <div class="frm-row"><div class="fld"><label>Amount (${sym})</label><input id="m_amt" type="number" min="0" step="0.01"></div><div class="fld"><label>Date</label><input id="m_date" type="date" value="${todayISO()}"></div></div>
+      <div class="frm-row"><div class="fld"><label>Note</label><input id="m_note"></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="${isCap?`svCapital('${ctx}')`:` svWithdrawal('${ctx}')`}">Save</button></div>
+    </div>`;
+  }
+  if(type==='editPartner'){
+    const p=DATA.partners.find(x=>x.id===ctx);
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Edit partner name</h3>
+      <div class="frm-row"><div class="fld"><label>Partner name</label><input id="m_name" value="${p.name}"></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svEditPartner('${ctx}')">Save</button></div>
+    </div>`;
+  }
+  if(type==='addCurrency'){
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Add currency</h3>
+      <div class="frm-row"><div class="fld"><label>Code (e.g. CNY)</label><input id="m_code" placeholder="CNY" style="text-transform:uppercase"></div><div class="fld"><label>Full name</label><input id="m_name" placeholder="Chinese Yuan"></div></div>
+      <div class="frm-row"><div class="fld"><label>Symbol</label><input id="m_sym" placeholder="¥"></div><div class="fld"><label>1 unit = ? AFN</label><input id="m_rate" type="number" step="0.0001" min="0.0001" placeholder="8.85"></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svCurrency()">Add</button></div>
+    </div>`;
+  }
+  if(type==='addGLAcct'){
+    return`<div class="modal"><span class="cx" onclick="closeModal()">✕</span><h3>Add custom GL account</h3>
+      <div class="frm-row"><div class="fld"><label>Code (e.g. 9001)</label><input id="m_code" placeholder="9001"></div><div class="fld"><label>Account name</label><input id="m_name" placeholder="Suspense Account"></div></div>
+      <div class="frm-row"><div class="fld"><label>Group</label><input id="m_group" placeholder="e.g. Other Assets"></div><div class="fld"><label>Normal balance</label><select id="m_norm"><option value="debit">Debit</option><option value="credit">Credit</option></select></div></div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="svGLAcct()">Add account</button></div>
+    </div>`;
+  }
+  return'';
+}
+
+function pfSale(){const s=document.getElementById('m_item');document.getElementById('m_up').value=s.options[s.selectedIndex].dataset.price;}
+window.pfSale=pfSale;
+
+function svNewItem(){
+  const name=document.getElementById('m_name').value.trim();if(!name){alert('Enter name.');return;}
+  const sale=disp2base(parseFloat(document.getElementById('m_sale').value)||0);
+  const rv=document.getElementById('m_reorder').value;
+  const qty=parseFloat(document.getElementById('m_qty').value)||0;
+  const cost=disp2base(parseFloat(document.getElementById('m_cost').value)||0);
+  const item={id:uid(),name,sku:document.getElementById('m_sku').value.trim(),salePrice:sale,reorderLevel:rv!==''?parseFloat(rv):null,qty:0,avgCost:0};
+  DATA.inventory.push(item);
+  if(qty>0)DATA.purchases.push({id:uid(),date:todayISO(),refNum:nextPurNum(),itemId:item.id,qty,unitCost:cost,total:round2(qty*cost),vendor:'Opening balance',paid:true,by:CURRENT_USER?.name,_ts:Date.now()});
+  logActivity('Added inventory item',name);closeModal();render();
+}
+function svEditItem(id){
+  const it=invById(id);
+  it.name=document.getElementById('m_name').value.trim()||it.name;
+  it.sku=document.getElementById('m_sku').value.trim();
+  it.salePrice=disp2base(parseFloat(document.getElementById('m_sale').value)||0);
+  const rv=document.getElementById('m_reorder').value;it.reorderLevel=rv!==''?parseFloat(rv):null;
+  logActivity('Edited item',it.name);closeModal();render();
+}
+function svPurchase(){
+  const itemId=document.getElementById('m_item').value,date=document.getElementById('m_date').value||todayISO();
+  const qty=parseFloat(document.getElementById('m_qty').value);
+  const unitCost=disp2base(parseFloat(document.getElementById('m_uc').value));
+  if(!qty||qty<=0||isNaN(unitCost)||unitCost<0){alert('Enter valid qty and cost.');return;}
+  const refNum=nextPurNum();
+  const paid=document.getElementById('m_paid').value==='1';
+  const vendor=document.getElementById('m_vendor').value.trim();
+  const rec={id:uid(),date,refNum,itemId,qty,unitCost,total:round2(qty*unitCost),vendor,paid,by:CURRENT_USER?.name,_ts:Date.now()};
+  DATA.purchases.push(rec);
+  logActivity('Recorded purchase',`${refNum} — ${invById(itemId)?.name} ×${qty}`);closeModal();render();
+}
+function svSale(){
+  const itemId=document.getElementById('m_item').value,date=document.getElementById('m_date').value||todayISO();
+  const qty=parseFloat(document.getElementById('m_qty').value);
+  const unitPrice=disp2base(parseFloat(document.getElementById('m_up').value));
+  const it=invById(itemId);
+  if(!qty||qty<=0||isNaN(unitPrice)||unitPrice<0){alert('Enter valid qty and price.');return;}
+  if(qty>it.qty){if(!confirm(`Only ${fmtNum(it.qty)} in stock. Continue?`))return;}
+  const refNum=nextInvNum();
+  const rec={id:uid(),date,refNum,itemId,qty,unitPrice,total:round2(qty*unitPrice),cost:0,customer:document.getElementById('m_customer').value.trim(),received:document.getElementById('m_rcv').value==='1',by:CURRENT_USER?.name,_ts:Date.now()};
+  DATA.sales.push(rec);
+  logActivity('Recorded sale',`${refNum} — ${it.name} ×${qty} = ${fmt(rec.total)}`);closeModal();render();
+}
+function svExpense(){
+  const cat=document.getElementById('m_cat').value,date=document.getElementById('m_date').value||todayISO();
+  const desc=document.getElementById('m_desc').value.trim();
+  const amount=disp2base(parseFloat(document.getElementById('m_amt').value));
+  if(isNaN(amount)||amount<=0){alert('Enter a valid amount.');return;}
+  const paid=document.getElementById('m_paid').value==='1';
+  const refNum='EXP-'+String(Date.now()).slice(-6);
+  DATA.expenses.push({id:uid(),date,refNum,category:cat,description:desc,amount,paid,by:CURRENT_USER?.name});
+  logActivity('Recorded expense',`${refNum} — ${cat} ${fmt(amount)}`);closeModal();render();
+}
+function svAsset(){
+  const name=document.getElementById('m_name').value.trim(),cat=document.getElementById('m_cat').value;
+  const cost=disp2base(parseFloat(document.getElementById('m_cost').value));
+  const date=document.getElementById('m_date').value||todayISO();
+  const note=document.getElementById('m_note').value.trim();
+  if(!name||isNaN(cost)||cost<0){alert('Enter asset name and cost.');return;}
+  DATA.assets.push({id:uid(),date,name,category:cat,cost,note,by:CURRENT_USER?.name});
+  logActivity('Added fixed asset',`${name} ${fmt(cost)}`);closeModal();render();
+}
+function svCapital(pid){
+  const p=DATA.partners.find(x=>x.id===pid);
+  const amount=disp2base(parseFloat(document.getElementById('m_amt').value));
+  const date=document.getElementById('m_date').value||todayISO();
+  const note=document.getElementById('m_note').value.trim();
+  if(isNaN(amount)||amount<=0){alert('Enter valid amount.');return;}
+  p.capital.push({id:uid(),date,amount,note,by:CURRENT_USER?.name});
+  logActivity('Capital contribution',`${p.name} — ${fmt(amount)}`);closeModal();render();
+}
+function svWithdrawal(pid){
+  const p=DATA.partners.find(x=>x.id===pid);
+  const amount=disp2base(parseFloat(document.getElementById('m_amt').value));
+  const date=document.getElementById('m_date').value||todayISO();
+  const note=document.getElementById('m_note').value.trim();
+  if(isNaN(amount)||amount<=0){alert('Enter valid amount.');return;}
+  p.withdrawals.push({id:uid(),date,amount,note,by:CURRENT_USER?.name});
+  logActivity('Owner withdrawal',`${p.name} — ${fmt(amount)}`);closeModal();render();
+}
+function svEditPartner(id){
+  const p=DATA.partners.find(x=>x.id===id);
+  const name=document.getElementById('m_name').value.trim();if(!name){alert('Enter name.');return;}
+  logActivity('Renamed partner',`${p.name} → ${name}`);
+  p.name=name;closeModal();render();
+}
+function svCurrency(){
+  const code=document.getElementById('m_code').value.trim().toUpperCase();
+  const name=document.getElementById('m_name').value.trim();
+  const sym=document.getElementById('m_sym').value.trim();
+  const rate=parseFloat(document.getElementById('m_rate').value);
+  if(!code||!name||!sym||isNaN(rate)||rate<=0){alert('Fill all fields.');return;}
+  if(DATA.currencies.find(c=>c.code===code)){alert('Already exists.');return;}
+  DATA.currencies.push({code,name,symbol:sym,rateToBase:rate});
+  closeModal();render();
+}
+function svGLAcct(){
+  const code=document.getElementById('m_code').value.trim();
+  const name=document.getElementById('m_name').value.trim();
+  if(!code||!name){alert('Enter code and name.');return;}
+  if(buildCoA().find(a=>a.code===code)){alert('Code already exists.');return;}
+  DATA.customGLAccounts.push({code,name,group:document.getElementById('m_group').value.trim()||'Custom',normal:document.getElementById('m_norm').value});
+  closeModal();render();
+}
+window.svNewItem=svNewItem;window.svEditItem=svEditItem;window.svPurchase=svPurchase;window.svSale=svSale;
+window.svExpense=svExpense;window.svAsset=svAsset;window.svCapital=svCapital;window.svWithdrawal=svWithdrawal;
+window.svEditPartner=svEditPartner;window.svCurrency=svCurrency;window.svGLAcct=svGLAcct;
+
+/* ============================================================  BOOT  */
+(async function boot(){
+  loadUser();
+  await loadData();
+  if(CURRENT_USER){
+    document.getElementById('loginOverlay').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('userAvatar').textContent=CURRENT_USER.name.charAt(0).toUpperCase();
+    document.getElementById('userNameEl').textContent=CURRENT_USER.name;
+    render();
+  }else{
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
